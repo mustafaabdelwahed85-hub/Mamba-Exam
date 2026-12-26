@@ -60,11 +60,14 @@ L.onchange=load;$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1)
 let engine
 function getEngine(){
  return engine ||= (async()=>{
- let controller=new AbortController(),id=setTimeout(()=>controller.abort(),4000)
+ let controller=new AbortController(),id=setTimeout(()=>controller.abort(),10000)
  try{
- let r=await fetch('https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js',{signal:controller.signal})
- if(!r.ok)return ''
- return await r.text()
+ let parts=await Promise.all(['skulpt.min.js','skulpt-stdlib.js'].map(async file=>{
+ let r=await fetch('https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/'+file,{signal:controller.signal})
+ if(!r.ok)throw Error('offline')
+ return r.text()
+ }))
+ return parts.join('\n;')
  }catch{return ''}finally{clearTimeout(id)}
  })()
 }
@@ -118,7 +121,7 @@ async function worker(e){function mini(src){
  let s='',add=x=>{s+=x;if(s.length>5000)throw Error('Output limit')},code=pre+'\n'+src
  try{
  if(py&&typeof Sk!=='undefined'){
- Sk.configure({output:add,__future__:Sk.python3,execLimit:1400})
+ Sk.configure({read:file=>{if(!Sk.builtinFiles.files[file])throw Error(file);return Sk.builtinFiles.files[file]},output:add,__future__:Sk.python3,execLimit:1400})
  await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<student>',false,code,true))
  }else if(py){
  function* range(a,b,c=1){if(b===undefined){b=a;a=0}if(!c)throw Error('range step');for(let j=a;c>0?j<b:j>b;j+=c)yield j}
