@@ -1,0 +1,159 @@
+<!doctype html><html lang=ar dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mamba Code • مختبر تانية ثانوي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#142842;font:17px/1.7 Tahoma,Arial}main{max-width:960px;margin:auto;padding:16px}header,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;background:#122744;color:white;padding:18px;border-radius:18px}b{color:#52edcc;letter-spacing:2px}button,select{cursor:pointer;border:none;padding:11px 15px;border-radius:10px;background:#dae6ef;color:#153253;font:bold 15px Arial}button:hover{outline:2px solid #159886}button:disabled{opacity:.45}section,aside{background:white;padding:20px;border-radius:18px;margin:14px 0}h2{font-size:22px;margin:10px 0}small{color:#486582}pre,textarea{display:block;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10223c;color:#adfbe6;border:0;border-radius:12px;width:100%;padding:15px;font:16px/1.6 Consolas,monospace;tab-size:4}textarea{background:#192f4b;color:white;resize:vertical;margin-bottom:12px}textarea::placeholder{color:#acbfd1}pre:empty{display:none}.go,.done{background:#a0f0de;color:#094c47}.active,#submit{background:#2554bd;color:white}.bad{background:#ffe1d9;color:#942c18}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:6px}#grid button{padding:10px 0}#out{color:#ffdc92}#report{font-weight:bold;color:#125598}#review{background:#e7f8f3;padding:12px;border-radius:10px}progress{width:100%;accent-color:#078675}footer{text-align:center;font-size:14px;color:#49637b}@media(max-width:550px){main{padding:8px}section,aside{padding:12px}h2{font-size:19px}#grid{grid-template-columns:repeat(5,1fr)}}
+
+#keys{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;direction:ltr}
+#keys button{font: bold 16px monospace;padding:8px;min-width:37px;min-height:39px;background:#d9e9fb}
+button,select{min-height:42px}textarea{tab-size:4;line-height:1.7;margin-top:7px}
+#grid{grid-template-columns:repeat(13,1fr)}#grid .active{outline:3px solid #ecaa38;outline-offset:1px}
+@media(max-width:820px){#grid{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:550px){#keys button{flex:auto}nav button{flex:1 0 40%}header{padding:12px}aside{padding:10px}#grid{gap:5px}#grid button{min-height:36px;padding:6px}h2{line-height:1.6}}
+[hidden]{display:none!important}#report{overflow-wrap:anywhere}
+</style><main><header><b dir=ltr>MAMBA / CODE</b>تحدّي البرمجة • تانية ثانوي<select id=lang dir=ltr><option>JavaScript</option><option>Python</option></select></header>
+<aside><div id=report></div><progress max=25 id=bar></progress><div id=grid></div></aside>
+<section><small id=engine dir=ltr></small> <small id=tag></small><h2 id=q></h2><small id=hint></small><pre id=given></pre>
+<div id=keys></div><textarea aria-label="إجابتك" dir=ltr id=edit spellcheck=false autocorrect=off autocapitalize=off></textarea>
+<nav><button class=go id=run>▶ شغّل المثال</button><button id=prev>السابق</button><button id=next class=active>التالي</button><button id=submit>تسليم الامتحان</button></nav>
+<pre aria-live=polite id=out></pre><div id=review hidden><strong id=statusText></strong><pre id=answer></pre><div id=why></div></div></section>
+<footer>كل سؤال بدرجة • ١٠ توقّع الناتج · ٧ تصحيح · ٨ كتابة<br>تدريب مستقل من إعداد م. مصطفى عبد الواحد • النتائج على جهازك فقط • التصحيح حسب الناتج</footer></main>
+<script>
+const banks=[[["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "console.log(12 - 2 * 4)", "الضرب قبل الطرح.", [["", "4"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "console.log(2 + 3 + \"4\")", "الجمع الأول عددي وبعده دمج نصي.", [["", "54"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "let x=5;\n x+=3;\n console.log(x%3)", "باقي قسمة 8 على 3.", [["", "2"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "console.log(5 === \"5\")", "المقارنة الصارمة بتراعي النوع.", [["", "false"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "console.log(2>5 || 4<=4)", "يكفي تحقق شرط واحد.", [["", "true"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "let x=2;\nswitch(x){case 2: console.log(\"A\");\ncase 3: console.log(\"B\");\nbreak;\ndefault: console.log(\"C\")}", "غياب break بعد A بيخلّي التنفيذ يكمل.", [["", "A\nB"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "let i=5;\nwhile(i>0){console.log(i);\n i-=2}", "اطرح 2 بعد كل طباعة.", [["", "5\n3\n1"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "let a=[3,6,9];\n a.push(12);\nconsole.log(a.length + a[1])", "الطول 4 والعنصر الثاني 6.", [["", "10"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "function f(x){return x+2};\nconsole.log(f(3)*f(1))", "اضرب 5 في 3.", [["", "15"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "let s=0;\nfor(let n of [2,5,6,7]){ if(n%2===1) s+=n };\nconsole.log(s)", "اجمع الأعداد الفردية فقط.", [["", "12"]]], ["اطبع ضعف العدد n", "console.log(n + 2)", "console.log(n * 2)", [["let n = 4;", "8"], ["let n = 2;", "4"], ["let n = 7;", "14"]]], ["اطبع Yes لو n يساوي 5 وإلا No", "if (n = 5) {\n  console.log(\"Yes\");\n} else {\n  console.log(\"No\");\n}", "if (n == 5) {\n  console.log(\"Yes\");\n} else {\n  console.log(\"No\");\n}", [["let n = 5;", "Yes"], ["let n = 2;", "No"], ["let n = 6;", "No"]]], ["اطبع أول عنصر في القائمة a", "console.log(a[1])", "console.log(a[0])", [["let a = [4, 9, 7];", "4"], ["let a = [8, 3];", "8"], ["let a = [1, 2, 3, 4];", "1"], ["let a = [9, 6, 7];", "9"]]], ["اطبع الأعداد من 1 لحد n شامل", "for (let i=1; i<n; i++) {\n    console.log(i)\n}", "for (let i=1; i<=n; i++) {\n    console.log(i)\n}", [["let n = 3;", "1\n2\n3"], ["let n = 1;", "1"], ["let n = 5;", "1\n2\n3\n4\n5"]]], ["اطبع Pass لو n أكبر من أو يساوي 50 وإلا Fail", "if (n > 50) {\n  console.log(\"Pass\");\n} else {\n  console.log(\"Fail\");\n}", "if (n >= 50) {\n  console.log(\"Pass\");\n} else {\n  console.log(\"Fail\");\n}", [["let n = 50;", "Pass"], ["let n = 49;", "Fail"], ["let n = 80;", "Pass"]]], ["عرّف دالة square تأخذ n وترجع مربعه، واطبع نتيجة استدعائها على n", "function square(n) {\n  return n + n;\n}\nconsole.log(square(n))", "function square(n) {\n  return n * n;\n}\nconsole.log(square(n))", [["let n = 4;", "16"], ["let n = 2;", "4"], ["let n = 7;", "49"]]], ["اطبع Yes لو n بين 1 و10 شامل الطرفين وإلا No", "if (n >= 1 || n <= 10) {\n  console.log(\"Yes\");\n} else {\n  console.log(\"No\");\n}", "if (n >= 1 && n <= 10) {\n  console.log(\"Yes\");\n} else {\n  console.log(\"No\");\n}", [["let n = 5;", "Yes"], ["let n = 0;", "No"], ["let n = 11;", "No"], ["let n = 1;", "Yes"], ["let n = 10;", "Yes"]]], ["اطبع ناتج إضافة 7 إلى n", "", "console.log(n + 7)", [["let n = 3;", "10"], ["let n = 0;", "7"], ["let n = 9;", "16"]]], ["اطبع باقي قسمة n على 3", "", "console.log(n % 3)", [["let n = 8;", "2"], ["let n = 9;", "0"], ["let n = 4;", "1"]]], ["اطبع آخر عنصر في القائمة a", "", "console.log(a[a.length - 1])", [["let a = [4, 9, 7];", "7"], ["let a = [8, 3];", "3"], ["let a = [1, 2, 3, 4];", "4"], ["let a = [9, 6, 7];", "7"]]], ["اطبع Even لو n زوجي وإلا Odd", "", "if (n % 2 == 0) {\n  console.log(\"Even\");\n} else {\n  console.log(\"Odd\");\n}", [["let n = 6;", "Even"], ["let n = 3;", "Odd"], ["let n = 0;", "Even"]]], ["اطبع جدول ضرب n من 1 إلى 5، النواتج فقط كل واحد في سطر", "", "for (let i=1; i<=5; i++) {\n    console.log(n * i)\n}", [["let n = 3;", "3\n6\n9\n12\n15"], ["let n = 2;", "2\n4\n6\n8\n10"], ["let n = 7;", "7\n14\n21\n28\n35"]]], ["اطبع مجموع الأعداد من 1 إلى n شامل", "", "let s = 0\nfor (let i=1; i<=n; i++) {\n    s += i\n}\nconsole.log(s)", [["let n = 5;", "15"], ["let n = 1;", "1"], ["let n = 9;", "45"]]], ["عرّف دالة triple تأخذ n وترجع ثلاثة أمثاله، واطبع نتيجة استدعائها على n", "", "function triple(n) {\n  return n * 3;\n}\nconsole.log(triple(n))", [["let n = 4;", "12"], ["let n = 0;", "0"], ["let n = 8;", "24"]]], ["اطبع عدد العناصر الأكبر من 5 في القائمة a", "", "let s = 0\nfor (let x of a) {\n    if (x > 5) s += 1;\n}\nconsole.log(s)", [["let a = [4, 9, 7];", "2"], ["let a = [8, 3];", "1"], ["let a = [1, 2, 3, 4];", "0"], ["let a = [9, 6, 7];", "3"]]]], [["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "print(3 + 4 * 2)", "الضرب قبل الجمع.", [["", "11"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "print(\"3\" * 2)", "ضرب النص في عدد بيكرره.", [["", "33"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "x = 9\nx = x - 4\nprint(x * 2)", "القيمة الجديدة 5.", [["", "10"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "print(4 > 3 and 2 == 5)", "لازم الشرطين يتحققوا.", [["", "False"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "x = 7\nif x > 7:\n    print(\"A\")\nelif x == 7:\n    print(\"B\")\nelse:\n    print(\"C\")", "أول شرط اتحقق هو شرط المساواة.", [["", "B"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "for i in range(1, 4):\n    print(i + 1)", "النهاية 4 مش داخلة في المدى.", [["", "2\n3\n4"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "a = [5, 2, 8]\na[1] = a[0] + 4\nprint(a[1])", "أول عنصر رقمه صفر.", [["", "9"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "def twice(n):\n    return n * 2\nprint(twice(twice(3)))", "ابدأ باستدعاء الدالة الداخلي.", [["", "12"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "print(bool(0))\nprint(bool(\"0\"))", "النص غير الفاضي قيمته المنطقية صحيحة.", [["", "False\nTrue"]]], ["اكتب الناتج بالترتيب، كل سطر لوحده ومن غير علامات اقتباس.", "s = 0\nfor i in range(5):\n    if i > 2:\n        s += i\nprint(s)", "اجمع 3 و4 فقط.", [["", "7"]]], ["اطبع ضعف العدد n", "print(n + 2)", "print(n * 2)", [["n = 4", "8"], ["n = 2", "4"], ["n = 7", "14"]]], ["اطبع Yes لو n يساوي 5 وإلا No", "if n = 5:\n    print(\"Yes\")\nelse:\n    print(\"No\")", "if n == 5:\n    print(\"Yes\")\nelse:\n    print(\"No\")", [["n = 5", "Yes"], ["n = 2", "No"], ["n = 6", "No"]]], ["اطبع أول عنصر في القائمة a", "print(a[1])", "print(a[0])", [["a = [4, 9, 7]", "4"], ["a = [8, 3]", "8"], ["a = [1, 2, 3, 4]", "1"], ["a = [9, 6, 7]", "9"]]], ["اطبع الأعداد من 1 لحد n شامل", "for i in range(1, n):\n    print(i)", "for i in range(1, n + 1):\n    print(i)", [["n = 3", "1\n2\n3"], ["n = 1", "1"], ["n = 5", "1\n2\n3\n4\n5"]]], ["اطبع Pass لو n أكبر من أو يساوي 50 وإلا Fail", "if n > 50:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")", "if n >= 50:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")", [["n = 50", "Pass"], ["n = 49", "Fail"], ["n = 80", "Pass"]]], ["عرّف دالة square تأخذ n وترجع مربعه، واطبع نتيجة استدعائها على n", "def square(n):\n    return n + n\nprint(square(n))", "def square(n):\n    return n * n\nprint(square(n))", [["n = 4", "16"], ["n = 2", "4"], ["n = 7", "49"]]], ["اطبع Yes لو n بين 1 و10 شامل الطرفين وإلا No", "if n >= 1 or n <= 10:\n    print(\"Yes\")\nelse:\n    print(\"No\")", "if n >= 1 and n <= 10:\n    print(\"Yes\")\nelse:\n    print(\"No\")", [["n = 5", "Yes"], ["n = 0", "No"], ["n = 11", "No"], ["n = 1", "Yes"], ["n = 10", "Yes"]]], ["اطبع ناتج إضافة 7 إلى n", "", "print(n + 7)", [["n = 3", "10"], ["n = 0", "7"], ["n = 9", "16"]]], ["اطبع باقي قسمة n على 3", "", "print(n % 3)", [["n = 8", "2"], ["n = 9", "0"], ["n = 4", "1"]]], ["اطبع آخر عنصر في القائمة a", "", "print(a[-1])", [["a = [4, 9, 7]", "7"], ["a = [8, 3]", "3"], ["a = [1, 2, 3, 4]", "4"], ["a = [9, 6, 7]", "7"]]], ["اطبع Even لو n زوجي وإلا Odd", "", "if n % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")", [["n = 6", "Even"], ["n = 3", "Odd"], ["n = 0", "Even"]]], ["اطبع جدول ضرب n من 1 إلى 5، النواتج فقط كل واحد في سطر", "", "for i in range(1, 5 + 1):\n    print(n * i)", [["n = 3", "3\n6\n9\n12\n15"], ["n = 2", "2\n4\n6\n8\n10"], ["n = 7", "7\n14\n21\n28\n35"]]], ["اطبع مجموع الأعداد من 1 إلى n شامل", "", "s = 0\nfor i in range(1, n + 1):\n    s += i\nprint(s)", [["n = 5", "15"], ["n = 1", "1"], ["n = 9", "45"]]], ["عرّف دالة triple تأخذ n وترجع ثلاثة أمثاله، واطبع نتيجة استدعائها على n", "", "def triple(n):\n    return n * 3\nprint(triple(n))", [["n = 4", "12"], ["n = 0", "0"], ["n = 8", "24"]]], ["اطبع عدد العناصر الأكبر من 5 في القائمة a", "", "s = 0\nfor x in a:\n    if x > 5:\n        s += 1\nprint(s)", [["a = [4, 9, 7]", "2"], ["a = [8, 3]", "1"], ["a = [1, 2, 3, 4]", "0"], ["a = [9, 6, 7]", "3"]]]]];
+const $=x=>document.getElementById(x),E=$('edit'),L=$('lang');
+let l=0,i=0,B,S,busy=false,version=0;
+function load(){
+ l=L.selectedIndex;$('engine').textContent=l?'Python':'JavaScript';B=banks[l];S={a:B.map((r,k)=>k<10?'':r[1]),i:0}
+ try{S=JSON.parse(localStorage['mamba50v3'+l])||S}catch{}
+ i=S.i;draw()
+}
+function save(){S.i=i;try{localStorage['mamba50v1'+l]=JSON.stringify(S)}catch{}}
+function filled(k){return S.a[k].trim()&&(k<10||S.a[k].trim()!=B[k][1].trim())}
+function grid(){
+ let n=B.filter((_,k)=>filled(k)).length,r=S.r
+ $('bar').value=r?r.filter(Boolean).length:n
+ $('report').textContent=r?'درجتك '+r.filter(Boolean).length+' من 25 ('+r.filter(Boolean).length*4+'٪) • اختار أي سؤال لمراجعة الحل':'جاوبت على '+n+' من 25 • اختار رقم السؤال للتنقّل'
+ $('grid').replaceChildren(...B.map((_,k)=>{let t=document.createElement('button');t.textContent=k+1;t.className=k==i?'active':r?r[k]?'done':'bad':filled(k)?'done':'';t.onclick=()=>go(k);return t}))
+}
+function go(k){if(!busy){i=k;save();draw();if(innerWidth<650)document.querySelector("section").scrollIntoView()}}
+function draw(){
+ version++;grid();let [q,c,h,t]=B[i],p=i<10,r=S.r
+ $('tag').textContent='السؤال '+(i+1)+' / 25    •    '+(p?'توقّع الناتج':i<17?'اكتشف الخطأ وصلّحه':'اكتب الكود')
+ $('q').textContent=q;$('given').textContent=p?c:t[0][0]
+ $('hint').textContent=p?'اقرأ الكود من غير تشغيل.':'المتغيّر جاهز وممكن قيمته تتغيّر في التصحيح. '+(i<17?'عدّل الكود في المحرّر. ':'')+(l?'استخدم print. المشغّل المحلي يدعم أساسيات الامتحان فقط.':'استخدم console.log.')
+ $('keys').replaceChildren()
+if(!p&&!r)for(let key of ['Tab','()','[]',...(l?[':', '==','**']:['{}',';','===','++']), '""',"''",'=', '+','-','*','/','%', '<','>',',','↵']){
+ let btn=document.createElement('button');btn.textContent=key
+ btn.onpointerdown=e=>e.preventDefault()
+ btn.onclick=()=>{if(E.readOnly)return;let a=E.selectionStart,b=E.selectionEnd,pair=['()','[]','{}','""',"''"].includes(key)
+ E.focus();E.setRangeText(pair?key[0]+E.value.slice(a,b)+key[1]:key=='Tab'?'    ':key=='↵'?'\n':key,a,b,'end');if(pair)E.setSelectionRange(a+1,b+1);E.oninput()}
+ $('keys').append(btn)
+}
+E.value=S.a[i];E.rows=p?3:8;E.placeholder=p?'Output ...':'Write your code ...';E.readOnly=!!r
+ $('prev').disabled=!i;$('next').disabled=i==24;$('run').hidden=p;$('out').textContent=''
+ $('submit').textContent=r?'محاولة جديدة':'تسليم الامتحان';$('review').hidden=!r
+ if(r){$('statusText').textContent=(r[i]?'✓ صح':'✗ راجع إجابتك')+(p?' • الناتج الصحيح':' • حل مقترح');$('answer').textContent=p?t[0][1]:h;$('why').textContent=p?h:'ناتج المثال بعد الحل — '+t[0][1].replaceAll('\n','، ')}
+}
+E.oninput=()=>{version++;S.a[i]=E.value;save();grid();$('out').textContent=''}
+E.onkeydown=e=>{if(!E.readOnly&&l&&i>=10&&e.key=='Enter'){
+ e.preventDefault();let line=E.value.slice(0,E.selectionStart).split('\n').pop();E.setRangeText('\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),E.selectionStart,E.selectionEnd,'end');E.oninput();return}
+ if(!E.readOnly&&i>=10&&e.key=='Tab'&&!e.shiftKey){e.preventDefault();E.setRangeText('    ',E.selectionStart,E.selectionEnd,'end');E.oninput()}}
+L.onchange=load;$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1)
+let engine
+function getEngine(){
+ return engine ||= (async()=>{
+ let controller=new AbortController(),id=setTimeout(()=>controller.abort(),4000)
+ try{
+ let r=await fetch('https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js',{signal:controller.signal})
+ if(!r.ok)return ''
+ return await r.text()
+ }catch{return ''}finally{clearTimeout(id)}
+ })()
+}
+async function worker(e){function mini(src){
+ let lines=[],stack=[0],defs=0
+ const fail=i=>{throw Error('صيغة غير مدعومة محليًا أو خطأ في السطر '+i)}
+ const expr=(e,i)=>{
+ let tokens=e.match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\w+|\*\*|==|!=|>=|<=|\S/g)||[]
+ return tokens.map((x,j)=>{
+ if(/^['"]/.test(x)||/^\d+$/.test(x))return x
+ if(/^[a-zA-Z_]\w*$/.test(x)){
+ if(['let','var','function','new','null','true','false','undefined','this','typeof','return','if','else','for','def','in'].includes(x))fail(i)
+ return ({and:'&&',or:'||',not:'!',True:'true',False:'false'})[x]||'p_'+x
+ }
+ if(x=='['&&j&&/^[A-Za-z_]\w*$/.test(tokens[j-1])&&tokens[j+1]=='-'&&tokens[j+3]==']')return '.at('
+ if(x==']'&&tokens[j-2]=='-'&&tokens[j-3]=='['&&j>=4)return ')'
+ if(!['+','-','*','**','/','%','(',')','[',']',',','==','!=','<','>','>=','<='].includes(x))fail(i)
+ return x
+ }).join(' ')
+ }
+ let indent=false
+ src.split('\n').forEach((raw,index)=>{
+ let i=index+1,line=raw.replace(/\t/g,'    ').replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|#.*/g,(s,t)=>t||'').trimEnd()
+ if(!line)return
+ let d=line.length-line.trimStart().length,t=line.trim(),m
+ if(indent){if(d<=stack.at(-1))fail(i);stack.push(d)}
+ else if(d>stack.at(-1))fail(i)
+ while(d<stack.at(-1)){stack.pop();lines.push('}')}
+ if(d!=stack.at(-1))fail(i)
+ indent=true
+ if(m=t.match(/^def\s+(\w+)\s*\(\s*(\w+)\s*\)\s*:\s*(.*)$/)){lines.push('function p_'+m[1]+'(p_'+m[2]+'){');if(m[3]){if(!m[3].startsWith('return '))fail(i);lines.push('return '+expr(m[3].slice(7),i)+';}');indent=false}}
+ else if(m=t.match(/^for\s+(\w+)\s+in\s+(.+):$/))lines.push('for(var p_'+m[1]+' of '+expr(m[2],i)+'){')
+ else if(m=t.match(/^(if|elif|while)\b(.+):$/))lines.push((m[1]=='elif'?'else if':m[1])+'('+expr(m[2],i)+'){')
+ else if(/^else\s*:$/.test(t))lines.push('else{')
+ else{
+ indent=false
+ if(m=t.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|=(?!=))\s*(.+)$/))lines.push((m[2]=='='?'var ':'')+'p_'+m[1]+m[2]+expr(m[3],i)+';')
+ else if(t.startsWith('return ')){if(stack.length==1)fail(i);lines.push('return '+expr(t.slice(7),i)+';')}
+ else if(m=t.match(/^print\s*\((.*)\)$/)){
+ let a=m[1].match(/^(.+?)\s+if\s+(.+?)\s+else\s+(.+)$/)
+ lines.push('p_print('+(a?expr(a[2],i)+'?'+expr(a[1],i)+':'+expr(a[3],i):expr(m[1],i))+');')
+ }else fail(i)
+ }
+ })
+ if(indent)fail(src.split('\n').length)
+ return lines.join('\n')+'}'.repeat(stack.length-1)
+}
+
+ let {py,tests,src}=e.data,results=[]
+ for(let [pre] of tests){
+ let s='',add=x=>{s+=x;if(s.length>5000)throw Error('Output limit')},code=pre+'\n'+src
+ try{
+ if(py&&typeof Sk!=='undefined'){
+ Sk.configure({output:add,__future__:Sk.python3,execLimit:1400})
+ await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<student>',false,code,true))
+ }else if(py){
+ function* range(a,b,c=1){if(b===undefined){b=a;a=0}if(!c)throw Error('range step');for(let j=a;c>0?j<b:j>b;j+=c)yield j}
+ Function('p_print','p_range','p_len','p_sum','p_max','p_min','p_bool','"use strict";\n'+mini(code))((...a)=>add(a.map(x=>typeof x=='boolean'?x?'True':'False':String(x)).join(' ')+'\n'),range,a=>a.length,a=>a.reduce((x,y)=>x+y,0),a=>Math.max(...a),a=>Math.min(...a),Boolean)
+ }
+ else Function('console','"use strict";\n'+code)({log:(...a)=>add(a.map(String).join(' ')+'\n')})
+ results.push([true,s.trim()])
+ }catch(err){results.push([false,String(err)])}
+ }
+ postMessage(results)
+}
+async function test(k,one=false){
+ let py=l,src=S.a[k],tests=B[k][3].slice(0,one?1:undefined),lib=py?await getEngine():''
+ if(py&&l)$('engine').textContent=lib?'Python • Skulpt':'Python • وضع محلي محدود بأوامر التدريب'
+ return new Promise(resolve=>{
+ let url=URL.createObjectURL(new Blob([lib,'\n;onmessage='+worker.toString()],{type:'text/javascript'})),w=new Worker(url)
+ let finish=x=>{clearTimeout(timer);w.terminate();URL.revokeObjectURL(url);resolve(x)},timer=setTimeout(()=>finish([[false,'انتهى وقت التشغيل. راجع شرط التكرار.']]),3000)
+ w.onmessage=e=>finish(Array.isArray(e.data)?e.data:null);w.onerror=()=>finish(null);w.postMessage({py,src,tests})
+})}
+const unavailable='تعذّر التشغيل. راجع إعدادات المتصفح وجرّب تاني. إجاباتك محفوظة في الصفحة.'
+$('run').onclick=async()=>{let v=++version;$('out').textContent='…';let a=await test(i,true).catch(()=>null);if(v==version)$('out').textContent=a?(a[0][1]||'مفيش ناتج'):unavailable}
+$('submit').onclick=async()=>{
+ if(S.r){if(confirm('تمسح إجابات اللغة الحالية وتبدأ من جديد؟')){S={a:B.map((r,k)=>k<10?'':r[1])};go(0)}return}
+ let n=B.filter((_,k)=>!filled(k)).length
+ if(!confirm('عدد الأسئلة المتروكة أو غير المعدّلة '+n+'. تسلّم وتعرض الحلول؟'))return
+ version++;busy=L.disabled=E.readOnly=$('submit').disabled=$('run').disabled=true
+ let r=[]
+ try{for(let k=0;k<25;k++){
+ $('report').textContent='جاري التصحيح … '+(k+1)+' / 25'
+ if(!filled(k)){r.push(false);continue}
+ let t=B[k][3]
+ if(k<10)r.push(S.a[k].trim().replace(/ +$/gm,'')===t[0][1])
+ else{let a=await test(k).catch(()=>null);if(!a){alert(unavailable);return}if(l&&a.some(x=>!x[0]&&x[1].includes('غير مدعومة'))&&!confirm('السؤال '+(k+1)+' فيه صيغة غير مدعومة أو خطأ. موافق تحسبه غلط؟ إلغاء للرجوع والتعديل.')){i=k;return}r.push(t.every((v,j)=>a[j]?.[0]&&a[j][1]===v[1]))}
+ }S.r=r;i=Math.max(0,r.indexOf(false));save()
+ }finally{busy=L.disabled=E.readOnly=$('submit').disabled=$('run').disabled=false;draw();scrollTo(0,0)}
+}
+load()
+</script></html>
