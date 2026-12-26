@@ -10,12 +10,13 @@ button,select{min-height:42px}textarea{tab-size:4;line-height:1.7;margin-top:7px
 @media(max-width:550px){#keys button{flex:auto}nav button{flex:1 0 40%}header{padding:12px}aside{padding:10px}#grid{gap:5px}#grid button{min-height:36px;padding:6px}h2{line-height:1.6}}
 [hidden]{display:none!important}#report{overflow-wrap:anywhere}
 #profile{background:white;padding:14px;border-radius:16px;margin-top:12px}#profile label{display:block;font-weight:bold;font-size:14px}#pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}input[type=text]{display:block;width:100%;min-width:0;padding:10px;font:16px Tahoma;border:1px solid #96afc0;border-radius:9px}#delivery{color:#104f58;font-size:15px;overflow-wrap:anywhere}#retry{margin:5px}#profile small{display:block;line-height:1.5;margin-top:7px}@media(max-width:520px){#pair{grid-template-columns:1fr}}
+dialog{width:min(94vw,540px);max-height:90dvh;padding:0;border:0;border-radius:20px;color:#142842;box-shadow:0 20px 75px #10223c55}dialog::backdrop{background:#0b193bd1}dialog #profile{margin:0;padding:22px}dialog h2{margin-top:0}dialog nav{margin-top:18px}dialog button{flex:1}dialog #pair{grid-template-columns:1fr}dialog label{padding-top:8px}#summaryLine{color:#2554bd;font-size:16px}dialog input[type=text]{margin-top:4px}dialog input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
 </style><main><header><b dir=ltr>MAMBA / CODE</b>تحدّي البرمجة • تانية ثانوي<select id=lang dir=ltr><option>JavaScript</option><option>Python</option></select></header>
-<div id=profile><div id=pair>
+<dialog id=finishDialog aria-labelledby="finishTitle"><form id=finishForm><div id=profile><h2 id=finishTitle>تسليم الامتحان</h2><div id=summaryLine></div><div id=pair>
 <label>اسم الطالب الثلاثي<input type=text id=student maxlength=80 autocomplete=off placeholder="اكتب اسمك"></label>
 <label>المدرسة<input type=text id=school maxlength=80 autocomplete=off placeholder="اسم المدرسة"></label></div>
 <small>عند التسليم، هنبعت الاسم والمدرسة واللغة والدرجة وعدد الإجابات الصح والغلط والمتروكة ووقت المحاولة للمدرس عبر Google Forms. الكود نفسه مش بيتبعت. المدة من أول إجابة، وبتشمل فترات التوقف.</small>
-<label><input id=practice type=checkbox> تدريب شخصي بدون إرسال</label></div>
+<label><input id=practice type=checkbox> تدريب شخصي بدون إرسال</label><nav><button class=active type=submit id=confirmScore>تأكيد وإرسال النتيجة</button><button type=button id=backExam>رجوع للحل</button></nav></div></form></dialog>
 <aside><div id=delivery role=status></div><button hidden id=retry>إعادة محاولة الإرسال</button><div id=report></div><progress max=25 id=bar></progress><div id=grid></div></aside>
 <section><small id=engine dir=ltr></small> <small id=tag></small><h2 id=q></h2><small id=hint></small><pre id=given></pre>
 <div id=keys></div><textarea aria-label="إجابتك" dir=ltr id=edit spellcheck=false autocorrect=off autocapitalize=off></textarea>
@@ -35,7 +36,8 @@ function syncProfile(){
  $('delivery').textContent=S.r?(S.msg||'محاولة محلية'):''
  $('retry').hidden=!S.pending||busy
 }
-pr.onchange=syncProfile
+pr.onchange=()=>{syncProfile();$('confirmScore').textContent=pr.checked?'عرض النتيجة بدون إرسال':'تأكيد وإرسال النتيجة'}
+$('backExam').onclick=()=>$('finishDialog').close()
 function validNames(){
  if(pr.checked)return true
  for(let x of inputs){
@@ -187,10 +189,17 @@ const unavailable='تعذّر التشغيل. راجع إعدادات المتص
 $('run').onclick=async()=>{let v=++version;$('out').textContent='…';let a=await test(i,true).catch(()=>null);if(v==version){$('out').textContent=a?(a[0][1]||'مفيش ناتج'):unavailable;$('out').scrollIntoView({block:'nearest'})}}
 $('submit').onclick=async()=>{
  if(S.r){if(confirm('تمسح إجابات اللغة الحالية وتبدأ من جديد؟')){S={a:B.map((r,k)=>k<10?'':r[1])};go(0)}return}
- if(!validNames())return
+ pr.checked=false;pr.onchange()
+ let left=B.filter((_,k)=>!filled(k)).length
+ $('summaryLine').textContent=(l?'Python':'JavaScript')+' • جاوبت على '+(25-left)+' من 25 • المتروك '+left
+ $('finishDialog').showModal()
+}
+$('finishForm').onsubmit=async ev=>{
+ ev.preventDefault()
+ if(busy||S.r||!validNames())return
+ $('finishDialog').close()
  let elapsed=S.started?Math.max(0,Math.floor((Date.now()-S.started)/1000)):0
  let n=B.filter((_,k)=>!filled(k)).length
- if(!confirm((pr.checked?'تدريب بدون إرسال. ':'هتتبعت النتيجة للمدرس باسم '+inputs[0].value+'. ')+'عدد الأسئلة المتروكة أو غير المعدّلة '+n+'. تسلّم وتعرض الحلول؟'))return
  version++;busy=L.disabled=E.readOnly=$('submit').disabled=$('run').disabled=true
  syncProfile();let r=[]
  try{for(let k=0;k<25;k++){
